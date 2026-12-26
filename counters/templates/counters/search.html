@@ -1,0 +1,99 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>LoL Counter Finder</title>
+
+    <link rel="stylesheet" href="{% static 'counters/css/style.css' %}">
+</head>
+<body>
+
+<header>
+    <h1>LoL COUNTER FINDER</h1>
+</header>
+
+<div class="container">
+
+    <h2>対面チャンピオン検索</h2>
+
+    <div class="search-box">
+        <p>対面チャンピオンを選択してください。</p>
+
+        <form method="GET">
+            <select name="enemy" required>
+                <option value="">チャンピオンを選択</option>
+
+                {% for champion in champions %}
+                    <option value="{{ champion.id }}"
+                        {% if selected_champion and selected_champion.id == champion.id %}
+                            selected
+                        {% endif %}>
+                        {{ champion.name }} ({{ champion.lane }})
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">検索</button>
+        </form>
+    </div>
+
+    {% if selected_champion %}
+
+        <h2>{{ selected_champion.name }} のカウンター候補</h2>
+
+        {% if matchups %}
+
+            {% for matchup in matchups %}
+
+                <div class="counter-card">
+
+    {% if matchup.counter.image_url %}
+        <img
+            src="{{ matchup.counter.image_url }}"
+            alt="{{ matchup.counter.name }}"
+            class="champion-image"
+        >
+    {% endif %}
+
+    <h3>{{ matchup.counter.name }}</h3>
+                    <p class="strength">
+                        カウンターの強さ：{{ matchup.strength }}/5
+                    </p>
+
+                    <p>
+                        勝率：
+                        {% if matchup.win_rate != None %}
+                            {{ matchup.win_rate }}%
+                        {% else %}
+                            未登録
+                        {% endif %}
+                    </p>
+
+                    <p class="reason">
+                        有利な理由：{{ matchup.reason }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty">
+                カウンター情報がまだ登録されていません。
+            </p>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+<footer>
+    LoL Counter Finder
+</footer>
+
+</body>
+</html>
